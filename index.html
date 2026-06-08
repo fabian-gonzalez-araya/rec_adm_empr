@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Planificación y organización de recursos a publicar</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- HTML2PDF para exportar a PDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+  <style>
+    .step-content { display: none; }
+    .step-content.active { 
+      display: block; 
+      animation: fadeIn 0.4s ease-in-out; 
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    /* Ocultar elementos en impresión o PDF */
+    .print-only { display: none; }
+
+    /* Optimizaciones para evitar cortes de página y corregir texto pegado en el PDF */
+    .break-inside-avoid {
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    
+    .pdf-export-mode * {
+      font-family: Arial, Helvetica, sans-serif !important;
+      letter-spacing: 0.2px !important;
+      word-spacing: 1px !important;
+      text-rendering: optimizeLegibility !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-100 font-sans p-4 md:p-8">
+
+  <div class="max-w-5xl mx-auto space-y-6">
+    
+    <!-- Cabecera con overlay basado en el tono #005b68 y la imagen de fondo de diseño instruccional -->
+    <header class="relative text-white rounded-2xl p-8 shadow-lg flex flex-col md:flex-row items-center justify-between gap-6 overflow-hidden bg-cover bg-center" style="background-image: url('https://i.ibb.co/kg47Ks3f/Captura-de-pantalla-2026-05-19-a-la-s-3-55-33-p-m.png');">
+      <!-- Overlay degradado para asegurar la lectura del texto sobre la imagen usando variantes de #005b68 -->
+      <div class="absolute inset-0 bg-gradient-to-r from-[#00343c]/95 via-[#005b68]/80 to-[#005b68]/40 mix-blend-multiply"></div>
+      
+      <div class="relative z-10 space-y-2">
+        <h1 class="text-3xl font-extrabold flex items-center gap-3">
+          <i data-lucide="book-open" class="text-[#8cdbe5] w-8 h-8"></i>
+          Planificación y organización de recursos a publicar
+        </h1>
+        <p class="text-teal-100 text-lg max-w-2xl drop-shadow-sm">
+          Avanza diseñando la entrega y carga de recursos para el aula virtual
+        </p>
+      </div>
+    </header>
+
+    <!-- Contenedor Principal de la Aplicación -->
+    <div class="bg-white rounded-2xl shadow-xl overflow-hidden flex flex-col md:flex-row">
+      
+      <!-- Sidebar de Progreso / Pasos interactivos reducidos a 4 pasos -->
+      <div class="w-full md:w-64 bg-slate-50 border-r border-slate-200 p-6">
+        <nav class="space-y-2" id="sidebar-nav">
+          <button class="sidebar-step w-full flex items-center gap-3 p-3 rounded-lg text-left transition-all font-medium bg-[#005b68] text-white shadow-md" data-step="1">
+            <div class="icon-container text-white"><i data-lucide="user" class="w-5 h-5"></i></div>
+            Identificación
+          </button>
+          <button class="sidebar-step w-full flex items-center gap-3 p-3 rounded-lg text-left transition-all font-medium text-slate-400 cursor-not-allowed" data-step="2" disabled>
+            <div class="icon-container text-slate-300"><i data-lucide="target" class="w-5 h-5"></i></div>
+            Recursos
+          </button>
+          <button class="sidebar-step w-full flex items-center gap-3 p-3 rounded-lg text-left transition-all font-medium text-slate-400 cursor-not-allowed" data-step="3" disabled>
+            <div class="icon-container text-slate-300"><i data-lucide="file-text" class="w-5 h-5"></i></div>
+            Formatos
+          </button>
+          <button class="sidebar-step w-full flex items-center gap-3 p-3 rounded-lg text-left transition-all font-medium text-slate-400 cursor-not-allowed" data-step="4" disabled>
+            <div class="icon-container text-slate-300"><i data-lucide="layout-template" class="w-5 h-5"></i></div>
+            Resultado
+          </button>
+        </nav>
+      </div>
+
+      <!-- Área Dinámica de Formularios -->
+      <div class="flex-1 p-6 md:p-10">
+        <div class="min-h-[400px]">
+          
+          <!-- PASO 1: Identificación -->
+          <div id="step-1" class="step-content active">
+            <div class="border-b pb-4 mb-6">
+              <h2 class="text-2xl font-bold text-slate-800 flex items-center gap-2">
+                <i data-lucide="user" class="text-[#005b68]"></i> Identificación
+              </h2>
+              <p class="text-slate-600 mt-1">Ingresa tus datos y selecciona la asignatura en la cual propones publicar recursos.</p>
+            </div>
+            <div class="space-y-6">
+              <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">Tu Nombre</label>
+                <input type="text" id="input-name" placeholder="Ej: Juan Pérez" class="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#005b68] focus:border-[#005b68]">
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">Asignatura</label>
+                <select id="select-course" class="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#005b68] bg-white">
+                  <option value="" disabled selected>Selecciona una asignatura...</option>
+                  <option value="TIC para la Vida Académica">TIC para la Vida Académica</option>
+                  <option value="Comunicación Oral y Escrita en Español">Comunicación Oral y Escrita en Español</option>
+                  <option value="Administración y Procesos Organizacionales">Administración y Procesos Organizacionales</option>
+                  <option value="Contabilidad y Finanzas Básicas">Contabilidad y Finanzas Básicas</option>
+                  <option value="Matemática para la Administración">Matemática para la Administración</option>
+                  <option value="Economía y Entorno Organizacional">Economía y Entorno Organizacional</option>
+                </select>
+              </div>
+              
+              <!-- Contenedor Dinámico: Aprendizaje Esperado -->
+              <div id="container-learning-outcome" class="hidden">
+                <label class="block text-sm font-medium text-slate-700 mb-1">Aprendizaje Esperado</label>
+                <select id="select-learning-outcome" class="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#005b68] bg-white text-sm">
+                  <option value="" disabled selected>Selecciona primero una asignatura...</option>
+                </select>
+              </div>
+
+              <!-- Contenedor Dinámico: Saberes Curriculares -->
+              <div id="container-saberes" class="hidden space-y-3 p-4 bg-slate-50 border border-slate-200 rounded-xl">
+                <label class="block text-sm font-semibold text-slate-800 border-b border-slate-200 pb-2">Saberes a movilizar (Selecciona uno o más)</label>
+                
+                <label class="flex items-start gap-3 cursor-pointer group">
+                  <input type="checkbox" id="check-saber-conceptual" class="mt-1 w-4 h-4 text-[#005b68] rounded border-slate-300 focus:ring-[#005b68]">
+                  <div>
+                    <span class="font-medium text-sm text-slate-800 group-hover:text-[#005b68] transition-colors">Saberes Conceptuales</span>
+                    <p id="text-saber-conceptual" class="text-xs text-slate-500 mt-0.5 leading-relaxed"></p>
+                  </div>
+                </label>
+
+                <label class="flex items-start gap-3 cursor-pointer group">
+                  <input type="checkbox" id="check-saber-procedimental" class="mt-1 w-4 h-4 text-[#005b68] rounded border-slate-300 focus:ring-[#005b68]">
+                  <div>
+                    <span class="font-medium text-sm text-slate-800 group-hover:text-[#005b68] transition-colors">Saberes Procedimentales</span>
+                    <p id="text-saber-procedimental" class="text-xs text-slate-500 mt-0.5 leading-relaxed"></p>
+                  </div>
+                </label>
+
+                <label class="flex items-start gap-3 cursor-pointer group" id="container-check-actitudinal">
+                  <input type="checkbox" id="check-saber-actitudinal" class="mt-1 w-4 h-4 text-[#005b68] rounded border-slate-300 focus:ring-[#005b68]">
+                  <div>
+                    <span class="font-medium text-sm text-slate-800 group-hover:text-[#005b68] transition-colors">Saberes Actitudinales</span>
+                    <p id="text-saber-actitudinal" class="text-xs text-slate-500 mt-0.5 leading-relaxed"></p>
+                  </div>
+                </label>
+              </div>
+
+              <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">Semana a publicar recursos</label>
+                <select id="select-week" class="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#005b68] bg-white">
+                  <option value="" disabled selected>Selecciona una semana...</option>
+                  <option value="Semana 1">Semana 1</option>
+                  <option value="Semana 2">Semana 2</option>
+                  <option value="Semana 3">Semana 3</option>
+                  <option value="Semana 4">Semana 4</option>
+                  <option value="Semana 5">Semana 5</option>
+                  <option value="Semana 6">Semana 6</option>
+                  <option value="Semana 7">Semana 7</option>
+                  <option value="Semana 8">Semana 8</option>
+                  <option value="Semana 9">Semana 9</option>
+                  <option value="Semana 10">Semana 10</option>
+                  <option value="Semana 11">Semana 11</option>
+                  <option value="Semana 12">Semana 12</option>
+                  <option value="Semana 13">Semana 13</option>
+                  <option value="Semana 14">Semana 14</option>
+                  <option value="Semana 15">Semana 15</option>
+                  <option value="Semana 16">Semana 16</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- PASO 2: Detalle de recursos -->
+          <div id="step-2" class="step-content">
+            <div class="border-b pb-4 mb-6">
+              <h2 class="text-2xl font-bold text-slate-800 flex items-center gap-2">
+                <i data-lucide="target" class="text-[#005b68]"></i> Detalle de recursos
+              </h2>
+              <p class="text-slate-600 mt-1">Detalla tipología de recursos a publicar</p>
+            </div>
+            
+            <div class="space-y-6">
+              <!-- Bloque Informativo de Alineación Curricular -->
+              <div id="summary-step1-data" class="hidden bg-[#f0f8f9] border border-[#b3dae0] rounded-xl p-4 space-y-2">
+                <h3 class="text-sm font-semibold text-[#005b68] border-b border-[#b3dae0] pb-1 mb-2">Alineación Pedagógica Seleccionada</h3>
+                <p class="text-sm text-slate-700"><strong class="text-slate-800">Aprendizaje Esperado:</strong> <span id="summary-learning-outcome" class="italic"></span></p>
+                <div id="summary-saberes-container" class="text-sm text-slate-700 hidden mt-2">
+                  <strong class="text-slate-800">Saberes a movilizar:</strong>
+                  <ul id="summary-saberes-list" class="list-disc pl-5 mt-1 space-y-1 text-xs"></ul>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1 mt-4">Nivel Cognitivo (Taxonomía de Marzano)</label>
+                <select id="select-marzanoLevel" class="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#005b68] bg-white">
+                  <option value="Recuperación">Recuperación (Reconocer, recordar, ejecutar)</option>
+                  <option value="Comprensión" selected>Comprensión (Integrar, simbolizar)</option>
+                  <option value="Análisis">Análisis (Clasificar, relacionar, generalizar, especificar)</option>
+                  <option value="Utilización del conocimiento">Utilización del conocimiento (Resolver problemas, investigar, tomar decisiones)</option>
+                  <option value="Sistema metacognitivo">Sistema Metacognitivo (Especificar metas, monitorear procesos)</option>
+                  <option value="Sistema interno">Sistema Interno (Evaluar importancia, eficacia, emociones)</option>
+                </select>
+              </div>
+
+              <!-- SECCIÓN: RECURSOS OBLIGATORIOS -->
+              <div class="border-t pt-4">
+                <h3 class="text-lg font-bold text-[#005b68] mb-3 flex items-center gap-2">
+                  <i data-lucide="book-open" class="w-5 h-5"></i> Recursos Obligatorios
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Nombre de Presentación (PPT)</label>
+                    <input type="text" id="input-ppt-name" placeholder="Ej: Clase_Semana1_Conceptos_Basicos.ppt" class="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#005b68] focus:border-[#005b68]">
+                  </div>
+                  <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Nombre de lectura obligatoria (PDF)</label>
+                    <input type="text" id="input-pdf-name" placeholder="Ej: Guia_Lectura_S1_Obligatoria.pdf" class="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#005b68] focus:border-[#005b68]">
+                  </div>
+                </div>
+              </div>
+
+              <!-- SECCIÓN: RECURSOS COMPLEMENTARIOS -->
+              <div class="border-t pt-4">
+                <h3 class="text-lg font-bold text-[#005b68] mb-3 flex items-center gap-2">
+                  <i data-lucide="link-2" class="w-5 h-5"></i> Recursos Complementarios
+                </h3>
+                <div class="bg-[#f0f8f9] p-4 rounded-xl border border-[#b3dae0] space-y-6">
+                  <!-- Grupo 1 -->
+                  <div class="space-y-4">
+                    <h4 class="font-semibold text-sm text-[#005b68] border-b border-[#b3dae0] pb-1">Grupo de Recursos 1</h4>
+                    <div class="grid grid-cols-1 gap-4">
+                      <div>
+                        <label class="block text-xs font-medium text-slate-700 mb-1">Nombre de lectura complementaria</label>
+                        <input type="text" id="input-comp-read-1" placeholder="Ej: Lectura_Complementaria_1.pdf" class="w-full p-2.5 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-[#005b68] focus:border-[#005b68]">
+                      </div>
+                      <div>
+                        <label class="block text-xs font-medium text-slate-700 mb-1">Enlace de sitio web complementario</label>
+                        <input type="text" id="input-comp-link-1" placeholder="Ej: https://sitio-interes.com/info" class="w-full p-2.5 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-[#005b68] focus:border-[#005b68]">
+                      </div>
+                      <div>
+                        <label class="block text-xs font-medium text-slate-700 mb-1">Dirección de Video de YouTube</label>
+                        <input type="text" id="input-comp-video-1" placeholder="Ej: https://youtube.com/watch?v=..." class="w-full p-2.5 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-[#005b68] focus:border-[#005b68]">
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Grupo 2 -->
+                  <div class="space-y-4 pt-2">
+                    <h4 class="font-semibold text-sm text-[#005b68] border-b border-[#b3dae0] pb-1">Grupo de Recursos 2</h4>
+                    <div class="grid grid-cols-1 gap-4">
+                      <div>
+                        <label class="block text-xs font-medium text-slate-700 mb-1">Nombre de lectura complementaria adicional</label>
+                        <input type="text" id="input-comp-read-2" placeholder="Ej: Lectura_Adicional_2.pdf" class="w-full p-2.5 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-[#005b68] focus:border-[#005b68]">
+                      </div>
+                      <div>
+                        <label class="block text-xs font-medium text-slate-700 mb-1">Enlace de sitio web complementario adicional</label>
+                        <input type="text" id="input-comp-link-2" placeholder="Ej: https://portal-adicional.org" class="w-full p-2.5 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-[#005b68] focus:border-[#005b68]">
+                      </div>
+                      <div>
+                        <label class="block text-xs font-medium text-slate-700 mb-1">Dirección de Video de YouTube adicional</label>
+                        <input type="text" id="input-comp-video-2" placeholder="Ej: https://youtube.com/embed/..." class="w-full p-2.5 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-[#005b68] focus:border-[#005b68]">
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PASO 3: Formatos (Verificación de subida horizontal) -->
+          <div id="step-3" class="step-content">
+            <div class="border-b pb-4 mb-6">
+              <h2 class="text-2xl font-bold text-slate-800 flex items-center gap-2">
+                <i data-lucide="file-text" class="text-[#005b68]"></i> Formatos
+              </h2>
+              <p class="text-slate-600 mt-1">Define las entregas a subir para semana señalada</p>
+            </div>
+            
+            <div class="space-y-4">
+              <div class="bg-[#f0f8f9] p-4 rounded-xl border border-[#b3dae0] mb-4">
+                <span class="font-semibold text-sm text-[#005b68] block mb-2">Checklist de Publicación de Recursos</span>
+                <p class="text-xs text-slate-600 leading-relaxed">Confirma a continuación los recursos que ya han sido cargados exitosamente en la plataforma virtual para la semana seleccionada.</p>
+              </div>
+              
+              <!-- Contenedor dinámico de la lista de chequeo -->
+              <div id="formats-checklist-container" class="space-y-3">
+                <!-- Se poblará dinámicamente vía JavaScript -->
+              </div>
+            </div>
+          </div>
+
+          <!-- PASO 4: Resultado Final -->
+          <div id="step-4" class="step-content">
+            <div class="border-b pb-4 flex flex-col md:flex-row md:justify-between md:items-end gap-4 mb-6">
+              <div>
+                <h2 class="text-2xl font-bold text-[#005b68] flex items-center gap-2">
+                  <i data-lucide="layout-template"></i> Tu Diseño está Listo
+                </h2>
+                <p class="text-slate-600 mt-1">Descarga tu diseño de entrega de recursos para publicar en Plataforma Virtual</p>
+              </div>
+              <button id="btn-download-pdf" class="flex items-center justify-center gap-2 px-5 py-2.5 bg-[#005b68] text-white rounded-lg font-medium hover:bg-[#004852] transition-colors disabled:opacity-70 disabled:cursor-not-allowed shadow-sm">
+                <i data-lucide="download" class="w-5 h-5"></i>
+                <span id="pdf-btn-text">Descargar PDF</span>
+              </button>
+            </div>
+
+            <div id="pdf-content" class="bg-white">
+              <!-- Bloque superior exclusivo de metadatos para el PDF -->
+              <div id="pdf-header" style="display: none;" class="mb-6 p-6 border-2 border-[#005b68] bg-[#f0f8f9] rounded-xl">
+                <h2 class="text-2xl font-bold text-[#005b68] mb-4 border-b border-[#b3dae0] pb-2">Planificación de Recursos a Publicar</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-slate-800">
+                  <div><strong class="text-[#005b68]">Diseñado por:</strong> <span id="pdf-name-display"></span></div>
+                  <div><strong class="text-[#005b68]">Asignatura:</strong> <span id="pdf-course-display"></span></div>
+                  <div><strong class="text-[#005b68]">Semana:</strong> <span id="pdf-week-display"></span></div>
+                  <div class="md:col-span-2"><strong class="text-[#005b68]">Aprendizaje Esperado:</strong> <span id="pdf-learning-outcome-display"></span></div>
+                </div>
+              </div>
+
+              <div id="pdf-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-6 p-2">
+                <!-- Columna Izquierda: Instrucciones del Estudiante -->
+                <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden h-full">
+                  <div class="bg-slate-50 p-4 border-b flex justify-between items-center" data-html2canvas-ignore>
+                    <h3 class="font-semibold text-slate-800 flex items-center gap-2">
+                      <i data-lucide="message-square" class="w-4 h-4"></i> Plantilla
+                    </h3>
+                    <button id="btn-copy" class="text-xs flex items-center gap-1 bg-white border border-slate-300 hover:bg-slate-100 px-3 py-1.5 rounded-md transition-colors">
+                      <i data-lucide="copy" class="w-3.5 h-3.5" id="copy-icon"></i>
+                      <span id="copy-text">Copiar texto</span>
+                    </button>
+                  </div>
+                  <div class="p-5 text-slate-700 text-sm leading-relaxed" id="final-template">
+                    <!-- Contenido dinámico -->
+                  </div>
+                </div>
+
+                <!-- Columna Derecha: Guía de Parametrización en Aula Virtual -->
+                <div class="bg-[#f0f8f9] border border-[#b3dae0] rounded-xl shadow-sm overflow-hidden h-fit">
+                  <div class="bg-[#d9ecef]/50 p-4 border-b border-[#b3dae0]">
+                    <h3 class="font-semibold text-[#005b68] flex items-center gap-2">
+                      <i data-lucide="settings" class="w-4 h-4"></i> Guía de Configuración
+                    </h3>
+                  </div>
+                  <div class="p-5 text-sm space-y-4" id="moodle-guide">
+                    <!-- Contenido dinámico -->
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Botones de Navegación del Asistente -->
+        <div class="mt-10 pt-6 border-t border-slate-200 flex justify-between">
+          <button id="btn-prev" class="flex items-center gap-2 px-5 py-2.5 rounded-lg font-medium transition-colors text-slate-600 hover:bg-slate-100 hover:text-slate-900 opacity-0 pointer-events-none">
+            <i data-lucide="chevron-left" class="w-5 h-5"></i> Anterior
+          </button>
+          
+          <button id="btn-next" class="flex items-center gap-2 px-6 py-2.5 bg-[#005b68] text-white rounded-lg font-medium hover:bg-[#004852] hover:shadow-lg transition-all">
+            Siguiente <i data-lucide="chevron-right" class="w-5 h-5"></i>
+          </button>
+
+          <button id="btn-reset" class="hidden items-center gap-2 px-6 py-2.5 bg-slate-800 text-white rounded-lg font-medium hover:bg-slate-900 transition-all">
+            Diseñar Nuevo Recursos
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Inicializar Iconos Lucide
+    lucide.createIcons();
+
+    // Nueva Matriz de Datos Curriculares de Administración Pública
+    const aprendizajesData = {
+      "TIC para la Vida Académica": [
+        {
+          resultado: "Utiliza herramientas digitales básicas para el desarrollo de actividades académicas en entornos virtuales.",
+          saberes: {
+            conceptuales: "Ecosistema digital universitario. Herramientas digitales básicas (procesador de texto, almacenamiento en la nube). Entornos virtuales de aprendizaje.",
+            procedimentales: "Identificación de plataformas institucionales. Uso básico de herramientas digitales. Acceso y navegación en entornos virtuales.",
+            actitudinales: "Disposición al uso de tecnologías en el aprendizaje. Interés por el desarrollo de habilidades digitales. Actitud responsable en entornos virtuales."
+          }
+        },
+        {
+          resultado: "Organiza información académica utilizando herramientas digitales en situaciones de estudio.",
+          saberes: {
+            conceptuales: "Organización de la información digital. Gestión de archivos. Estrategias básicas de búsqueda de información académica.",
+            procedimentales: "Organización de archivos en entornos digitales. Uso de carpetas y almacenamiento en la nube. Búsqueda y selección básica de información en fuentes académicas.",
+            actitudinales: "Responsabilidad en el manejo de información. Orden en el trabajo académico. Compromiso con el uso adecuado de recursos digitales."
+          }
+        },
+        {
+          resultado: "Elabora documentos académicos simples utilizando herramientas digitales de uso común.",
+          saberes: {
+            conceptuales: "Procesadores de texto. Formato básico de documentos. Normas básicas de presentación de trabajos académicos.",
+            procedimentales: "Creación de documentos en procesador de texto. Aplicación de formato básico. Uso de herramientas de edición y revisión.",
+            actitudinales: "Rigurosidad en la presentación de trabajos. Disposición a la mejora de productos académicos. Responsabilidad en la elaboración de documentos."
+          }
+        },
+        {
+          resultado: "Presenta información académica mediante recursos digitales, integrando herramientas de apoyo visual.",
+          saberes: {
+            conceptuales: "Comunicación digital. Presentaciones digitales. Principios básicos de comunicación visual.",
+            procedimentales: "Elaboración de presentaciones digitales. Organización de información para exposición. Uso de recursos visuales básicos.",
+            actitudinales: "Confianza en la comunicación digital. Disposición a comunicar información de manera clara. Responsabilidad en la presentación de contenidos."
+          }
+        }
+      ],
+      "Comunicación Oral y Escrita en Español": [
+        {
+          resultado: "Identifica información relevante en textos académicos y técnicos simples, reconociendo ideas principales y secundarias.",
+          saberes: {
+            conceptuales: "Comprensión lectora. Ideas principales y secundarias. Tipos de textos académicos básicos. Estrategias de lectura.",
+            procedimentales: "Lectura guiada de textos simples. Identificación de ideas principales. Subrayado y organización de información.",
+            actitudinales: "Disposición a la lectura comprensiva. Interés por comprender información académica. Responsabilidad en el trabajo individual."
+          }
+        },
+        {
+          resultado: "Organiza ideas en textos breves, utilizando estructuras básicas de comunicación escrita.",
+          saberes: {
+            conceptuales: "Estructura del texto (inicio, desarrollo, cierre). Coherencia y cohesión. Tipos de textos simples (resumen, párrafo, correo).",
+            procedimentales: "Organización de ideas en esquemas. Redacción de textos breves. Uso básico de conectores. Revisión de estructura textual.",
+            actitudinales: "Disposición al orden y claridad en la escritura. Responsabilidad en la presentación de ideas. Actitud de mejora continua."
+          }
+        },
+        {
+          resultado: "Redacta documentos simples, aplicando normas básicas de ortografía y corrección lingüística.",
+          saberes: {
+            conceptuales: "Normas ortográficas básicas. Gramática funcional. Vocabulario académico básico.",
+            procedimentales: "Escritura de textos simples (informes breves, correos). Corrección de errores ortográficos. Revisión y mejora de textos.",
+            actitudinales: "Rigurosidad en el uso del lenguaje. Compromiso con la calidad de la comunicación escrita. Responsabilidad en la entrega de trabajos."
+          }
+        },
+        {
+          resultado: "Expone información de manera oral en situaciones académicas, utilizando recursos básicos de comunicación.",
+          saberes: {
+            conceptuales: "Comunicación oral. Elementos de la expresión oral. Estructura de una exposición.",
+            procedimentales: "Presentaciones orales breves. Uso de apoyo visual simple. Expresión clara de ideas.",
+            actitudinales: "Confianza en la comunicación oral. Respeto por la audiencia. Disposición a participar y mejorar."
+          }
+        }
+      ],
+      "Administración y Procesos Organizacionales": [
+        {
+          resultado: "Identifica procesos administrativos en organizaciones, reconociendo sus funciones, secuencia y relación con la estructura organizacional.",
+          saberes: {
+            conceptuales: "Concepto de organización. Concepto de administración. Funciones administrativas: planificación, organización, dirección y control. Procesos administrativos básicos. Estructura organizacional. Áreas funcionales.",
+            procedimentales: "Reconocimiento de funciones administrativas en situaciones simples. Identificación de procesos organizacionales en ejemplos básicos. Diferenciación de áreas funcionales. Organización de información en esquemas simples.",
+            actitudinales: "Interés por comprender el funcionamiento de las organizaciones. Disposición a la observación de procesos organizacionales. Valoración del orden en la estructura organizacional."
+          }
+        },
+        {
+          resultado: "Reconoce la secuencia y articulación de las funciones administrativas en el funcionamiento organizacional.",
+          saberes: {
+            conceptuales: "Etapas del proceso administrativo. Planificación básica. Organización del trabajo. Noción de dirección y coordinación. Control básico de actividades. Roles y responsabilidades.",
+            procedimentales: "Identificación de la secuencia de funciones administrativas. Clasificación de roles organizacionales. Relación entre funciones administrativas en casos simples. Representación básica de procesos organizacionales.",
+            actitudinales: "Disposición al trabajo metódico. Valoración de la coordinación de funciones. Actitud responsable frente al cumplimiento de tareas."
+          }
+        },
+        {
+          resultado: "Describe situaciones organizacionales básicas, considerando el funcionamiento de los procesos administrativos.",
+          saberes: {
+            conceptuales: "Funcionamiento organizacional. Problemas básicos de gestión (descoordinación, incumplimiento, falta de control). Comunicación organizacional. Introducción a indicadores simples.",
+            procedimentales: "Descripción de situaciones organizacionales simples. Reconocimiento de problemas en procesos administrativos. Relación entre acciones y resultados organizacionales. Registro básico de información.",
+            actitudinales: "Disposición al análisis inicial de situaciones organizacionales. Interés por comprender el funcionamiento organizacional. Apertura a la mejora de procesos básicos."
+          }
+        }
+      ],
+      "Contabilidad y Finanzas Básicas": [
+        {
+          resultado: "Reconoce elementos básicos de la información contable y financiera, identificando su estructura, componentes y utilidad en contextos organizacionales.",
+          saberes: {
+            conceptuales: "Concepto de contabilidad. Hechos económicos. Información financiera. Activos, pasivos y patrimonio. Ingresos y gastos. Ecuación contable básica.",
+            procedimentales: "Identificación de elementos contables en situaciones simples. Reconocimiento de componentes de la información financiera. Clasificación básica de cuentas. Organización inicial de datos económicos.",
+            actitudinales: "Interés por comprender la información económica. Disposición al orden y registro de datos. Valoración de la información como apoyo a la gestión."
+          }
+        },
+        {
+          resultado: "Identifica registros y documentos contables básicos, distinguiendo su función en la organización de la información financiera.",
+          saberes: {
+            conceptuales: "Registros contables básicos. Documentación contable. Libros contables. Flujo de información contable. Tipos de operaciones económicas.",
+            procedimentales: "Identificación de registros contables simples. Diferenciación de documentos financieros básicos. Organización de información económica en formatos simples. Uso inicial de herramientas de registro.",
+            actitudinales: "Disposición al manejo ordenado de información. Responsabilidad en el registro de datos. Interés por la precisión en la información financiera."
+          }
+        },
+        {
+          resultado: "Describe información contable y financiera simple, reconociendo su utilidad en el control básico de recursos organizacionales.",
+          saberes: {
+            conceptuales: "Uso de la información financiera. Introducción a control de recursos. Relación básica entre ingresos y gastos. Información para la gestión.",
+            procedimentales: "Descripción de información financiera simple. Relación básica entre datos económicos. Registro de información en formatos simples. Organización de datos para su uso inicial.",
+            actitudinales: "Disposición al uso responsable de la información. Interés por comprender el control de recursos. Apertura al aprendizaje de herramientas de gestión."
+          }
+        }
+      ],
+      "Matemática para la Administración": [
+        {
+          resultado: "Reconoce conceptos matemáticos básicos aplicados a la gestión, identificando su utilidad en el manejo de información cuantitativa en contextos organizacionales.",
+          saberes: {
+            conceptuales: "Números y operaciones básicas. Proporciones y razones. Porcentajes. Concepto de dato cuantitativo. Uso de operaciones en contextos administrativos.",
+            procedimentales: "Reconocimiento de operaciones matemáticas en situaciones simples. Identificación de relaciones numéricas básicas. Aplicación inicial de cálculos simples en contextos organizacionales. Organización de datos cuantitativos en ejercicios básicos.",
+            actitudinales: "Disposición al trabajo con datos numéricos. Interés por comprender el uso de la matemática en la gestión. Valoración de la precisión en el manejo de información."
+          }
+        },
+        {
+          resultado: "Identifica relaciones cuantitativas básicas en información organizacional, distinguiendo el uso de porcentajes, proporciones y variaciones en situaciones simples.",
+          saberes: {
+            conceptuales: "Porcentajes. Variaciones porcentuales. Proporciones. Regla de tres. Interpretación básica de datos numéricos.",
+            procedimentales: "Identificación de porcentajes en contextos reales. Cálculo de variaciones simples. Diferenciación de relaciones numéricas básicas. Uso de herramientas de cálculo en ejercicios aplicados.",
+            actitudinales: "Disposición al análisis básico de información numérica. Responsabilidad en el uso de cálculos. Interés por la exactitud en los resultados."
+          }
+        },
+        {
+          resultado: "Describe resultados numéricos obtenidos a partir de operaciones matemáticas simples, reconociendo su utilidad en la organización y uso de información cuantitativa.",
+          saberes: {
+            conceptuales: "Resultados numéricos en gestión. Relación entre cálculo y uso de información. Introducción a tasas e interés simple. Aplicación de operaciones en contextos organizacionales.",
+            procedimentales: "Resolución de ejercicios matemáticos simples. Organización de resultados numéricos. Registro de cálculos en formatos básicos. Presentación de resultados en contextos aplicados.",
+            actitudinales: "Disposición al uso responsable de resultados numéricos. Interés por la aplicación de la matemática en la gestión. Apertura al aprendizaje de herramientas cuantitativas."
+          }
+        }
+      ],
+      "Economía y Entorno Organizacional": [
+        {
+          resultado: "Reconoce conceptos económicos básicos, identificando su utilidad en la comprensión del entorno organizacional.",
+          saberes: {
+            conceptuales: "Conceptos básicos de economía. Necesidades y recursos. Agentes económicos. Mercado. Oferta y demanda. Bienes y servicios.",
+            procedimentales: "Reconocimiento de conceptos económicos en situaciones simples. Identificación de elementos del mercado en ejemplos básicos. Relación inicial entre variables económicas.",
+            actitudinales: "Interés por comprender el entorno económico. Disposición al análisis de situaciones del contexto. Valoración de la economía en la gestión organizacional."
+          }
+        },
+        {
+          resultado: "Identifica variables económicas básicas, distinguiendo su influencia en el funcionamiento de organizaciones en contextos simples.",
+          saberes: {
+            conceptuales: "Variables económicas: precios, costos, ingresos. Oferta y demanda. Variaciones del mercado. Rol del Estado. Entorno económico.",
+            procedimentales: "Identificación de variables económicas en situaciones reales simples. Diferenciación de cambios en precios y demanda. Relación entre variables económicas básicas. Uso inicial de información del entorno.",
+            actitudinales: "Disposición al análisis de información del entorno. Interés por comprender cambios económicos. Responsabilidad en la interpretación de información."
+          }
+        },
+        {
+          resultado: "Describe situaciones económicas básicas, reconociendo su impacto en el funcionamiento organizacional.",
+          saberes: {
+            conceptuales: "Funcionamiento del mercado. Relación entre oferta y demanda. Contexto económico básico. Impacto de variables económicas en organizaciones.",
+            procedimentales: "Descripción de situaciones económicas simples. Reconocimiento de efectos de cambios en el entorno. Organización de información económica básica.",
+            actitudinales: "Disposición a comprender el entorno organizacional. Interés por el impacto de la economía en la gestión. Apertura al análisis de contextos reales."
+          }
+        }
+      ]
+    };
+
+    // Estado del Formulario
+    let currentStep = 1;
+    let selectedSaberesContent = { conceptual: '', procedimental: '', actitudinal: '' };
+    const formData = {
+      name: '',
+      course: '',
+      learningOutcomeIndex: '',
+      week: '',
+      marzanoLevel: 'Comprensión',
+      saberes: { conceptual: false, procedimental: false, actitudinal: false },
+      
+      // Campos de recursos
+      pptName: '',
+      pdfName: '',
+      compRead1: '',
+      compLink1: '',
+      compVideo1: '',
+      compRead2: '',
+      compLink2: '',
+      compVideo2: '',
+
+      // Estados de subida confirmados para formatos (Tickets de verificación)
+      uploaded: {
+        pptName: false,
+        pdfName: false,
+        compRead1: false,
+        compLink1: false,
+        compVideo1: false,
+        compRead2: false,
+        compLink2: false,
+        compVideo2: false
+      }
+    };
+
+    // DOM Elements
+    const btnPrev = document.getElementById('btn-prev');
+    const btnNext = document.getElementById('btn-next');
+    const btnReset = document.getElementById('btn-reset');
+    const btnCopy = document.getElementById('btn-copy');
+    const btnDownloadPdf = document.getElementById('btn-download-pdf');
+    const selectCourse = document.getElementById('select-course');
+    const selectLearningOutcome = document.getElementById('select-learning-outcome');
+    const containerLearningOutcome = document.getElementById('container-learning-outcome');
+    const containerSaberes = document.getElementById('container-saberes');
+    const containerCheckActitudinal = document.getElementById('container-check-actitudinal');
+
+    // Sincronización de visualización en el paso 2
+    function updateStep2Summary() {
+      const summaryContainer = document.getElementById('summary-step1-data');
+      const summaryLearningOutcome = document.getElementById('summary-learning-outcome');
+      const summarySaberesContainer = document.getElementById('summary-saberes-container');
+      const summarySaberesList = document.getElementById('summary-saberes-list');
+
+      let hasLearningOutcome = formData.course && formData.learningOutcomeIndex !== '';
+
+      if (hasLearningOutcome) {
+        summaryContainer.classList.remove('hidden');
+        summaryLearningOutcome.textContent = aprendizajesData[formData.course][formData.learningOutcomeIndex].resultado;
+
+        summarySaberesList.innerHTML = '';
+        let hasSaberes = false;
+
+        if (formData.saberes.conceptual && selectedSaberesContent.conceptual) {
+          summarySaberesList.innerHTML += `<li><strong>Conceptuales:</strong> ${selectedSaberesContent.conceptual}</li>`;
+          hasSaberes = true;
+        }
+        if (formData.saberes.procedimental && selectedSaberesContent.procedimental) {
+          summarySaberesList.innerHTML += `<li><strong>Procedimentales:</strong> ${selectedSaberesContent.procedimental}</li>`;
+          hasSaberes = true;
+        }
+        if (formData.saberes.actitudinal && selectedSaberesContent.actitudinal) {
+          summarySaberesList.innerHTML += `<li><strong>Actitudinales:</strong> ${selectedSaberesContent.actitudinal}</li>`;
+          hasSaberes = true;
+        }
+
+        if (hasSaberes) summarySaberesContainer.classList.remove('hidden');
+        else summarySaberesContainer.classList.add('hidden');
+      } else {
+        summaryContainer.classList.add('hidden');
+      }
+    }
+
+    // Manejo de cambio de Asignatura
+    selectCourse.addEventListener('change', (e) => {
+      formData.course = e.target.value;
+      formData.learningOutcomeIndex = ''; 
+      containerSaberes.classList.add('hidden');
+      
+      document.getElementById('check-saber-conceptual').checked = false;
+      document.getElementById('check-saber-procedimental').checked = false;
+      document.getElementById('check-saber-actitudinal').checked = false;
+      formData.saberes = { conceptual: false, procedimental: false, actitudinal: false };
+      
+      if (formData.course && aprendizajesData[formData.course]) {
+        containerLearningOutcome.classList.remove('hidden');
+        selectLearningOutcome.innerHTML = '<option value="" disabled selected>Selecciona un aprendizaje esperado...</option>';
+        
+        aprendizajesData[formData.course].forEach((aprendizaje, index) => {
+          const option = document.createElement('option');
+          option.value = index;
+          option.textContent = aprendizaje.resultado;
+          selectLearningOutcome.appendChild(option);
+        });
+      } else {
+        containerLearningOutcome.classList.add('hidden');
+      }
+      updateStep2Summary();
+    });
+
+    // Manejo de cambio en el Aprendizaje Esperado Seleccionado
+    selectLearningOutcome.addEventListener('change', (e) => {
+      formData.learningOutcomeIndex = e.target.value;
+      containerSaberes.classList.remove('hidden');
+      
+      const objAprendizaje = aprendizajesData[formData.course][formData.learningOutcomeIndex];
+      document.getElementById('text-saber-conceptual').textContent = objAprendizaje.saberes.conceptuales;
+      document.getElementById('text-saber-procedimental').textContent = objAprendizaje.saberes.procedimentales;
+      
+      if (objAprendizaje.saberes.actitudinales && objAprendizaje.saberes.actitudinales.trim() !== "") {
+        containerCheckActitudinal.classList.remove('hidden');
+        document.getElementById('text-saber-actitudinal').textContent = objAprendizaje.saberes.actitudinales;
+      } else {
+        containerCheckActitudinal.classList.add('hidden');
+        document.getElementById('text-saber-actitudinal').textContent = "";
+      }
+      
+      selectedSaberesContent = {
+        conceptual: objAprendizaje.saberes.conceptuales,
+        procedimental: objAprendizaje.saberes.procedimentales,
+        actitudinal: objAprendizaje.saberes.actitudinales || ''
+      };
+      
+      document.getElementById('check-saber-conceptual').checked = false;
+      document.getElementById('check-saber-procedimental').checked = false;
+      document.getElementById('check-saber-actitudinal').checked = false;
+      formData.saberes = { conceptual: false, procedimental: false, actitudinal: false };
+      
+      updateStep2Summary();
+    });
+
+    // Control de Checkboxes de Saberes
+    document.getElementById('check-saber-conceptual').addEventListener('change', e => { formData.saberes.conceptual = e.target.checked; updateStep2Summary(); });
+    document.getElementById('check-saber-procedimental').addEventListener('change', e => { formData.saberes.procedimental = e.target.checked; updateStep2Summary(); });
+    document.getElementById('check-saber-actitudinal').addEventListener('change', e => { formData.saberes.actitudinal = e.target.checked; updateStep2Summary(); });
+
+    // Enlace de los nuevos inputs de recursos a formData
+    document.getElementById('input-ppt-name').addEventListener('input', e => formData.pptName = e.target.value);
+    document.getElementById('input-pdf-name').addEventListener('input', e => formData.pdfName = e.target.value);
+    document.getElementById('input-comp-read-1').addEventListener('input', e => formData.compRead1 = e.target.value);
+    document.getElementById('input-comp-link-1').addEventListener('input', e => formData.compLink1 = e.target.value);
+    document.getElementById('input-comp-video-1').addEventListener('input', e => formData.compVideo1 = e.target.value);
+    document.getElementById('input-comp-read-2').addEventListener('input', e => formData.compRead2 = e.target.value);
+    document.getElementById('input-comp-link-2').addEventListener('input', e => formData.compLink2 = e.target.value);
+    document.getElementById('input-comp-video-2').addEventListener('input', e => formData.compVideo2 = e.target.value);
+
+    // Enlace de inputs básicos
+    document.getElementById('input-name').addEventListener('input', e => formData.name = e.target.value);
+    document.getElementById('select-week').addEventListener('change', e => formData.week = e.target.value);
+    document.getElementById('select-marzanoLevel').addEventListener('change', e => formData.marzanoLevel = e.target.value);
+
+    // Generar la lista dinámica de tickets en el Paso 3
+    function renderFormatsChecklist() {
+      const checklistContainer = document.getElementById('formats-checklist-container');
+      checklistContainer.innerHTML = '';
+
+      // Mapear los campos de recursos declarados en el Paso 2
+      const activeResources = [
+        { key: 'pptName', label: 'Presentación Obligatoria (PPT)', val: formData.pptName },
+        { key: 'pdfName', label: 'Lectura Obligatoria (PDF)', val: formData.pdfName },
+        { key: 'compRead1', label: 'Lectura Complementaria 1', val: formData.compRead1 },
+        { key: 'compLink1', label: 'Sitio Web Complementario 1', val: formData.compLink1 },
+        { key: 'compVideo1', label: 'Video YouTube Complementario 1', val: formData.compVideo1 },
+        { key: 'compRead2', label: 'Lectura Complementaria 2', val: formData.compRead2 },
+        { key: 'compLink2', label: 'Sitio Web Complementario 2', val: formData.compLink2 },
+        { key: 'compVideo2', label: 'Video YouTube Complementario 2', val: formData.compVideo2 }
+      ].filter(r => r.val && r.val.trim() !== '');
+
+      if (activeResources.length === 0) {
+        checklistContainer.innerHTML = `
+          <div class="p-6 text-center border-2 border-dashed border-slate-300 rounded-xl text-slate-500">
+            <i data-lucide="info" class="w-8 h-8 mx-auto mb-2 text-[#005b68]"></i>
+            <p class="font-medium text-sm">No has ingresado ningún recurso aún.</p>
+            <p class="text-xs mt-1">Por favor, vuelve al paso anterior ("Recursos") e ingresa los nombres de tus recursos.</p>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      // Renderizar de forma horizontal cada recurso declarado
+      activeResources.forEach(res => {
+        const checked = formData.uploaded[res.key] ? 'checked' : '';
+        const row = document.createElement('div');
+        row.className = "flex flex-col sm:flex-row sm:items-center sm:justify-between p-4 bg-white border border-slate-200 rounded-xl hover:border-[#005b68]/40 transition-colors shadow-sm gap-3";
+        
+        row.innerHTML = `
+          <div class="flex-1">
+            <span class="text-[10px] font-bold text-[#005b68]/80 uppercase tracking-wider block mb-0.5">${res.label}</span>
+            <span class="text-sm font-medium text-slate-800 break-words">${res.val}</span>
+          </div>
+          <div class="flex items-center">
+            <label class="flex items-center gap-2 cursor-pointer bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200 select-none hover:bg-[#f0f8f9] transition-all">
+              <input type="checkbox" id="check-upload-${res.key}" data-key="${res.key}" class="resource-checkbox w-5 h-5 text-[#005b68] rounded border-slate-300 focus:ring-[#005b68]" ${checked}>
+              <span class="text-xs font-semibold text-slate-600">Subir a plataforma</span>
+            </label>
+          </div>
+        `;
+        checklistContainer.appendChild(row);
+      });
+
+      // Añadir manejadores de eventos para guardar estados
+      document.querySelectorAll('.resource-checkbox').forEach(chk => {
+        chk.addEventListener('change', (e) => {
+          const key = e.target.getAttribute('data-key');
+          formData.uploaded[key] = e.target.checked;
+        });
+      });
+    }
+
+    // Gestión de Pasos de Navegación (Simplificado a 4 Pasos)
+    function updateNav() {
+      // Si entramos al Paso 3, generamos dinámicamente la lista
+      if (currentStep === 3) {
+        renderFormatsChecklist();
+      }
+
+      document.querySelectorAll('.step-content').forEach((el, idx) => {
+        if(idx + 1 === currentStep) el.classList.add('active');
+        else el.classList.remove('active');
+      });
+
+      document.querySelectorAll('.sidebar-step').forEach((btn, idx) => {
+        const stepNum = idx + 1;
+        const iconContainer = btn.querySelector('.icon-container');
+        
+        btn.classList.remove('bg-[#005b68]', 'text-white', 'shadow-md', 'text-[#005b68]', 'hover:bg-[#f0f8f9]', 'text-slate-400', 'cursor-not-allowed');
+        iconContainer.classList.remove('text-white', 'text-[#005b68]', 'text-slate-300');
+        
+        const originalIcons = ['user', 'target', 'file-text', 'layout-template'];
+        
+        if (stepNum === currentStep) {
+          btn.classList.add('bg-[#005b68]', 'text-white', 'shadow-md');
+          iconContainer.classList.add('text-white');
+          iconContainer.innerHTML = `<i data-lucide="${originalIcons[idx]}" class="w-5 h-5"></i>`;
+          btn.disabled = false;
+        } else if (currentStep > stepNum) {
+          btn.classList.add('text-[#005b68]', 'hover:bg-[#f0f8f9]');
+          iconContainer.classList.add('text-[#005b68]');
+          iconContainer.innerHTML = `<i data-lucide="check-circle" class="w-5 h-5"></i>`;
+          btn.disabled = false;
+        } else {
+          btn.classList.add('text-slate-400', 'cursor-not-allowed');
+          iconContainer.classList.add('text-slate-300');
+          iconContainer.innerHTML = `<i data-lucide="${originalIcons[idx]}" class="w-5 h-5"></i>`;
+          btn.disabled = stepNum !== 4; // Solo permitir clicks a pasos previos o el último si está listo
+        }
+      });
+      lucide.createIcons();
+
+      if(currentStep === 1) btnPrev.classList.add('opacity-0', 'pointer-events-none');
+      else btnPrev.classList.remove('opacity-0', 'pointer-events-none');
+
+      if(currentStep === 4) {
+        btnNext.classList.add('hidden');
+        btnNext.classList.remove('flex');
+        btnReset.classList.remove('hidden');
+        btnReset.classList.add('flex');
+        renderFinalStep();
+      } else {
+        btnNext.classList.remove('hidden');
+        btnNext.classList.add('flex');
+        btnReset.classList.add('hidden');
+        btnReset.classList.remove('flex');
+      }
+    }
+
+    btnNext.addEventListener('click', () => { if(currentStep < 4) { currentStep++; updateNav(); } });
+    btnPrev.addEventListener('click', () => { if(currentStep > 1) { currentStep--; updateNav(); } });
+    btnReset.addEventListener('click', () => { currentStep = 1; updateNav(); });
+
+    document.querySelectorAll('.sidebar-step').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const targetStep = parseInt(btn.getAttribute('data-step'));
+        if(targetStep <= currentStep || (currentStep === 4 && targetStep < 4)) {
+          currentStep = targetStep;
+          updateNav();
+        }
+      });
+    });
+
+    // Ensamblado e Inyección del Output Instruccional (Paso 4)
+    function renderFinalStep() {
+      let currentOutcomeText = '[Aprendizaje no seleccionado]';
+      if(formData.course && formData.learningOutcomeIndex !== '') {
+         currentOutcomeText = aprendizajesData[formData.course][formData.learningOutcomeIndex].resultado;
+      }
+
+      // Plantilla para Estudiantes
+      let templateHTML = `
+        <div class="break-inside-avoid mb-4">
+          <p><strong>Asignatura:</strong> ${formData.course || '[Asignatura no seleccionada]'}</p>
+          <p><strong>Aprendizaje Esperado:</strong> ${currentOutcomeText}</p>
+        </div>
+      `;
+
+      // 1. Alineación Pedagógica Seleccionada
+      if ((formData.saberes.conceptual && selectedSaberesContent.conceptual) || 
+          (formData.saberes.procedimental && selectedSaberesContent.procedimental) || 
+          (formData.saberes.actitudinal && selectedSaberesContent.actitudinal)) {
+         templateHTML += `
+         <div class="break-inside-avoid bg-[#f0f8f9]/50 p-3 rounded-lg my-2 border border-[#b3dae0]">
+           <p class="font-bold text-[#005b68] mb-1 text-xs uppercase tracking-wider">Alineación Pedagógica Seleccionada:</p>
+           <ul class="list-disc pl-5 text-sm space-y-1">`;
+         if(formData.saberes.conceptual && selectedSaberesContent.conceptual) templateHTML += `<li><strong>Conceptuales:</strong> ${selectedSaberesContent.conceptual}</li>`;
+         if(formData.saberes.procedimental && selectedSaberesContent.procedimental) templateHTML += `<li><strong>Procedimentales:</strong> ${selectedSaberesContent.procedimental}</li>`;
+         if(formData.saberes.actitudinal && selectedSaberesContent.actitudinal) templateHTML += `<li><strong>Actitudinales:</strong> ${selectedSaberesContent.actitudinal}</li>`;
+         templateHTML += `<li><strong>Nivel Cognitivo (Marzano):</strong> ${formData.marzanoLevel}</li>`;
+         templateHTML += `</ul></div>`;
+      }
+
+      templateHTML += `
+        <div class="break-inside-avoid mb-4">
+          <p><strong>Semana a publicar recursos:</strong> ${formData.week || '[Semana no seleccionada]'}</p>
+          <br/>
+          <p><strong>Estructura de la Actividad:</strong></p>
+          <p>Esta actividad está diseñada para enfocarse en el nivel de <strong>${formData.marzanoLevel.toLowerCase()}</strong> del conocimiento en base a la alineación curricular seleccionada.</p>
+        </div>
+      `;
+
+      // 2. Recursos Obligatorios de Aprendizaje en la Plantilla y Estado de subida
+      if (formData.pptName || formData.pdfName) {
+        templateHTML += `
+          <div class="break-inside-avoid mb-4 bg-slate-50 border-l-4 border-[#005b68] p-3 rounded-r-lg">
+            <p class="font-bold text-[#005b68] mb-1">Recursos Obligatorios:</p>
+            <ul class="list-disc pl-5 text-sm space-y-1">
+              ${formData.pptName ? `<li><strong>Presentación (PPT):</strong> ${formData.pptName} ${formData.uploaded.pptName ? '<span class="text-xs text-[#005b68] font-bold">(✓ Verificado en Moodle)</span>' : '<span class="text-xs text-amber-600 font-bold">(Pendiente)</span>'}</li>` : ''}
+              ${formData.pdfName ? `<li><strong>Lectura Obligatoria (PDF):</strong> ${formData.pdfName} ${formData.uploaded.pdfName ? '<span class="text-xs text-[#005b68] font-bold">(✓ Verificado en Moodle)</span>' : '<span class="text-xs text-amber-600 font-bold">(Pendiente)</span>'}</li>` : ''}
+            </ul>
+          </div>
+        `;
+      }
+
+      // 3. Recursos Complementarios en la Plantilla y Estado de subida
+      if (formData.compRead1 || formData.compLink1 || formData.compVideo1 || formData.compRead2 || formData.compLink2 || formData.compVideo2) {
+        templateHTML += `
+          <div class="break-inside-avoid mb-4 bg-slate-50 border-l-4 border-teal-500 p-3 rounded-r-lg">
+            <p class="font-bold text-teal-700 mb-1">Recursos Complementarios:</p>
+            
+            ${(formData.compRead1 || formData.compLink1 || formData.compVideo1) ? `
+              <div class="mb-2">
+                <p class="text-xs font-semibold text-slate-500">Grupo 1:</p>
+                <ul class="list-disc pl-5 text-sm space-y-1">
+                  ${formData.compRead1 ? `<li><strong>Lectura complementaria:</strong> ${formData.compRead1} ${formData.uploaded.compRead1 ? '<span class="text-xs text-teal-700 font-bold">(✓ Verificado)</span>' : ''}</li>` : ''}
+                  ${formData.compLink1 ? `<li><strong>Sitio web complementario:</strong> <span class="underline text-teal-700 break-all">${formData.compLink1}</span> ${formData.uploaded.compLink1 ? '<span class="text-xs text-teal-700 font-bold">(✓ Verificado)</span>' : ''}</li>` : ''}
+                  ${formData.compVideo1 ? `<li><strong>Video complementario (YouTube):</strong> <span class="underline text-teal-700 break-all">${formData.compVideo1}</span> ${formData.uploaded.compVideo1 ? '<span class="text-xs text-teal-700 font-bold">(✓ Verificado)</span>' : ''}</li>` : ''}
+                </ul>
+              </div>
+            ` : ''}
+
+            ${(formData.compRead2 || formData.compLink2 || formData.compVideo2) ? `
+              <div class="mt-2">
+                <p class="text-xs font-semibold text-slate-500">Grupo 2:</p>
+                <ul class="list-disc pl-5 text-sm space-y-1">
+                  ${formData.compRead2 ? `<li><strong>Lectura complementaria adicional:</strong> ${formData.compRead2} ${formData.uploaded.compRead2 ? '<span class="text-xs text-teal-700 font-bold">(✓ Verificado)</span>' : ''}</li>` : ''}
+                  ${formData.compLink2 ? `<li><strong>Sitio web adicional:</strong> <span class="underline text-teal-700 break-all">${formData.compLink2}</span> ${formData.uploaded.compLink2 ? '<span class="text-xs text-teal-700 font-bold">(✓ Verificado)</span>' : ''}</li>` : ''}
+                  ${formData.compVideo2 ? `<li><strong>Video adicional (YouTube):</strong> <span class="underline text-teal-700 break-all">${formData.compVideo2}</span> ${formData.uploaded.compVideo2 ? '<span class="text-xs text-teal-700 font-bold">(✓ Verificado)</span>' : ''}</li>` : ''}
+                </ul>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }
+      
+      document.getElementById('final-template').innerHTML = templateHTML;
+
+      // Inyección en Cabecera PDF oculta
+      document.getElementById('pdf-name-display').innerText = formData.name || '-';
+      document.getElementById('pdf-course-display').innerText = formData.course || '-';
+      document.getElementById('pdf-week-display').innerText = formData.week || '-';
+      document.getElementById('pdf-learning-outcome-display').innerText = currentOutcomeText;
+
+      // Guía Tecnológica de Aula Virtual
+      let guideHTML = `
+        <div class="break-inside-avoid mb-4 hidden print:block text-center border-b pb-4 print-only border-[#b3dae0]">
+          <h2 class="text-xl font-bold text-[#005b68]">Planificación de Recursos</h2>
+          <p class="text-sm text-slate-600 mt-1">Asignatura: ${formData.course || '-'}</p>
+          <p class="text-sm text-slate-600">Semana: ${formData.week || '-'}</p>
+          <p class="text-sm text-slate-600">Diseñador: ${formData.name || '-'}</p>
+        </div>
+      `;
+
+      // 4. Agregar Guía de Carga de Recursos al Aula Virtual (Muestra sólo los declarados)
+      if (formData.pptName || formData.pdfName || formData.compRead1 || formData.compLink1 || formData.compVideo1 || formData.compRead2 || formData.compLink2 || formData.compVideo2) {
+        guideHTML += `
+          <div class="break-inside-avoid pt-2">
+            <h4 class="font-bold text-[#005b68] mb-2 flex items-center gap-2">
+              <i data-lucide="upload-cloud" class="w-4 h-4"></i> Carga de Recursos en Moodle:
+            </h4>
+            <ul class="list-disc pl-5 text-xs text-slate-600 space-y-2">
+              ${formData.pptName ? `<li>PPT: <strong>"${formData.pptName}"</strong> ${formData.uploaded.pptName ? '<span class="text-[#005b68] font-bold">✓ (Subido)</span>' : '<span class="text-amber-600 font-bold">(Pendiente)</span>'}</li>` : ''}
+              ${formData.pdfName ? `<li>PDF obligatorio: <strong>"${formData.pdfName}"</strong> ${formData.uploaded.pdfName ? '<span class="text-[#005b68] font-bold">✓ (Subido)</span>' : '<span class="text-amber-600 font-bold">(Pendiente)</span>'}</li>` : ''}
+              ${formData.compRead1 ? `<li>Lectura complementaria 1: <strong>"${formData.compRead1}"</strong> ${formData.uploaded.compRead1 ? '<span class="text-[#005b68] font-bold">✓ (Subido)</span>' : '<span class="text-amber-600 font-bold">(Pendiente)</span>'}</li>` : ''}
+              ${formData.compLink1 ? `<li>Enlace web complementario 1: <strong>"${formData.compLink1}"</strong> ${formData.uploaded.compLink1 ? '<span class="text-[#005b68] font-bold">✓ (Subido)</span>' : '<span class="text-amber-600 font-bold">(Pendiente)</span>'}</li>` : ''}
+              ${formData.compVideo1 ? `<li>Video complementario 1: <strong>"${formData.compVideo1}"</strong> ${formData.uploaded.compVideo1 ? '<span class="text-[#005b68] font-bold">✓ (Subido)</span>' : '<span class="text-amber-600 font-bold">(Pendiente)</span>'}</li>` : ''}
+              ${formData.compRead2 ? `<li>Lectura complementaria 2: <strong>"${formData.compRead2}"</strong> ${formData.uploaded.compRead2 ? '<span class="text-[#005b68] font-bold">✓ (Subido)</span>' : '<span class="text-amber-600 font-bold">(Pendiente)</span>'}</li>` : ''}
+              ${formData.compLink2 ? `<li>Enlace web complementario 2: <strong>"${formData.compLink2}"</strong> ${formData.uploaded.compLink2 ? '<span class="text-[#005b68] font-bold">✓ (Subido)</span>' : '<span class="text-amber-600 font-bold">(Pendiente)</span>'}</li>` : ''}
+              ${formData.compVideo2 ? `<li>Video complementario 2: <strong>"${formData.compVideo2}"</strong> ${formData.uploaded.compVideo2 ? '<span class="text-[#005b68] font-bold">✓ (Subido)</span>' : '<span class="text-amber-600 font-bold">(Pendiente)</span>'}</li>` : ''}
+            </ul>
+          </div>
+        `;
+      } else {
+        guideHTML += `
+          <div class="text-slate-500 text-xs py-4 text-center">
+            No se han declarado recursos en los pasos anteriores.
+          </div>
+        `;
+      }
+
+      document.getElementById('moodle-guide').innerHTML = guideHTML;
+    }
+
+    // Funciones de utilidad: Copiar al portapapeles (Modificado para iframe compatibilidad)
+    btnCopy.addEventListener('click', () => {
+      const textToCopy = document.getElementById('final-template').innerText;
+      
+      const textArea = document.createElement("textarea");
+      textArea.value = textToCopy;
+      // Evitar que la pantalla haga scroll hacia abajo
+      textArea.style.top = "0";
+      textArea.style.left = "0";
+      textArea.style.position = "fixed";
+      document.body.appendChild(textArea);
+      textArea.focus();
+      textArea.select();
+
+      try {
+        const successful = document.execCommand('copy');
+        if (successful) {
+          const iconSpan = document.getElementById('copy-icon');
+          const textSpan = document.getElementById('copy-text');
+          
+          iconSpan.setAttribute('data-lucide', 'check-circle');
+          iconSpan.classList.add('text-[#005b68]');
+          textSpan.innerText = '¡Copiado!';
+          lucide.createIcons();
+
+          setTimeout(() => {
+            iconSpan.setAttribute('data-lucide', 'copy');
+            iconSpan.classList.remove('text-[#005b68]');
+            textSpan.innerText = 'Copiar texto';
+            lucide.createIcons();
+          }, 2000);
+        }
+      } catch (err) {
+        console.error('Error al intentar copiar el texto: ', err);
+      }
+      document.body.removeChild(textArea);
+    });
+
+    // Funciones de utilidad: Exportación limpia a PDF
+    btnDownloadPdf.addEventListener('click', () => {
+      btnDownloadPdf.disabled = true;
+      document.getElementById('pdf-btn-text').innerText = 'Procesando...';
+      
+      const pdfHeader = document.getElementById('pdf-header');
+      const pdfGrid = document.getElementById('pdf-grid');
+      const pdfContent = document.getElementById('pdf-content');
+      
+      pdfHeader.style.display = 'block';
+      pdfGrid.classList.remove('lg:grid-cols-2');
+      pdfContent.classList.add('pdf-export-mode');
+
+      const element = pdfContent;
+      const opt = {
+        margin:       [0.75, 0.75, 0.75, 0.75],
+        filename:     `${formData.course ? formData.course.replace(/\s+/g, '_') : 'Planificacion_Recursos_Virtuales'}.pdf`,
+        image:        { type: 'jpeg', quality: 0.98 },
+        html2canvas:  { scale: 2, useCORS: true, letterRendering: true },
+        jsPDF:        { unit: 'in', format: 'letter', orientation: 'portrait' },
+        pagebreak:    { mode: ['css', 'legacy'] }
+      };
+      
+      html2pdf().set(opt).from(element).save().then(() => {
+        btnDownloadPdf.disabled = false;
+        document.getElementById('pdf-btn-text').innerText = 'Descargar PDF';
+        
+        pdfHeader.style.display = 'none';
+        pdfGrid.classList.add('lg:grid-cols-2');
+        pdfContent.classList.remove('pdf-export-mode');
+      });
+    });
+  </script>
+</body>
+</html>
